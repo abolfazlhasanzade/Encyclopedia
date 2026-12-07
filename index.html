@@ -1,0 +1,217 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>دانشنامه بزرگ علوم</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1020;color:#e8eefc;font-family:Tahoma,Arial,sans-serif;line-height:1.9}
+header{padding:28px 16px;text-align:center;background:linear-gradient(135deg,#172554,#312e81,#164e63);border-bottom:1px solid #334155}
+header h1{font-size:27px;margin:0;color:#fff}
+header p{color:#cbd5e1;margin:8px 0}
+.badge{display:inline-block;border:1px solid #64748b;border-radius:20px;padding:3px 12px;font-size:12px}
+main{max-width:1000px;margin:auto;padding:16px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:15px 0}
+.stat,.panel,.volume,.chapter{background:#151d30;border:1px solid #29364e;border-radius:13px;padding:13px}
+.stat{text-align:center}
+.stat strong{display:block;color:#67e8f9;font-size:22px}
+input,button{font:inherit;border-radius:9px}
+input{width:100%;padding:13px;background:#111827;color:white;border:1px solid #475569;margin:10px 0}
+button{cursor:pointer;background:#164e63;color:#ecfeff;border:1px solid #0e7490;padding:9px 13px}
+button:active{transform:scale(.98)}
+h2{font-size:20px}
+.volumes{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+.volume{cursor:pointer;transition:.2s}
+.volume:hover,.volume.active{border-color:#22d3ee;background:#1e293b}
+.volume h3{font-size:15px;margin:5px 0;color:#a5f3fc}
+.volume p{font-size:12px;color:#cbd5e1;margin:0}
+#chapters{display:grid;gap:8px;margin-top:12px}
+.chapter{cursor:pointer;text-align:right;color:#e8eefc;width:100%}
+.chapter:hover{border-color:#22d3ee}
+.chapter small{display:block;color:#94a3b8}
+#reader{display:none;margin-top:16px}
+#reader h2{color:#67e8f9}
+.article{white-space:pre-wrap;background:#0f172a;border-radius:10px;padding:15px}
+.muted{color:#94a3b8;font-size:13px}
+footer{text-align:center;padding:25px;color:#94a3b8;font-size:12px}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <div class="badge">نسخهٔ علمی و آموزشی</div>
+  <h1>🔬 دانشنامهٔ بزرگ علوم</h1>
+  <p>از کوچک‌ترین ذرات تا بزرگ‌ترین ساختارهای کیهان</p>
+  <p class="muted">پانزده جلد • دویست‌وهشتادوهشت فصل</p>
+</header>
+
+<main>
+  <div class="stats">
+    <div class="stat"><strong>۱۵</strong><span>جلد علمی</span></div>
+    <div class="stat"><strong>۲۸۸</strong><span>فصل برنامه‌ریزی‌شده</span></div>
+    <div class="stat"><strong>∞</strong><span>پرسش برای کشف</span></div>
+  </div>
+
+  <div class="panel">
+    <h2>🔎 جست‌وجو در دانشنامه</h2>
+    <input id="search" placeholder="نام جلد یا موضوع را بنویس..." oninput="render()">
+    <p class="muted">برای مطالعه، یکی از جلدها و سپس یک فصل را انتخاب کن.</p>
+  </div>
+
+  <h2>📚 جلدهای دانشنامه</h2>
+  <div class="volumes" id="volumes"></div>
+
+  <section id="chapterSection" class="panel" style="margin-top:18px">
+    <h2 id="chapterHeading">📖 فهرست فصل‌ها</h2>
+    <p class="muted" id="chapterHint">یک جلد را انتخاب کن.</p>
+    <div id="chapters"></div>
+  </section>
+
+  <section id="reader" class="panel">
+    <button onclick="back()">← بازگشت به فهرست</button>
+    <h2 id="articleTitle"></h2>
+    <p class="muted" id="articleInfo"></p>
+    <div class="article" id="articleText"></div>
+    <button style="margin-top:12px" onclick="copyArticle()">📋 کپی متن فصل</button>
+    <p id="copyMessage" class="muted"></p>
+  </section>
+</main>
+
+<footer>
+دانشنامهٔ بزرگ علوم | نسخهٔ نخست پروژه
+</footer>
+
+<script>
+const data = [
+["کیهان‌شناسی","از مهبانگ تا ساختار جهان",["مهبانگ","گسترش کیهان","ماده و انرژی","کهکشان‌ها","ساختار بزرگ‌مقیاس جهان"]],
+["ستاره‌شناسی","ستارگان، سیارات و اجرام آسمانی",["تولد ستارگان","چرخهٔ زندگی ستاره","ابرنواخترها","سیاه‌چاله‌ها","سیارات فراخورشیدی"]],
+["فیزیک","قوانین بنیادی طبیعت",["حرکت و نیرو","انرژی و کار","گرما و دما","امواج و صوت","الکتریسیته و مغناطیس"]],
+["شیمی","اتم‌ها و واکنش‌های شیمیایی",["ساختار اتم","جدول تناوبی","پیوندهای شیمیایی","اسیدها و بازها","واکنش‌های شیمیایی"]],
+["زیست‌شناسی","از سلول تا زیست‌بوم",["ساختار سلول","دی‌ان‌ای و وراثت","اندام‌های بدن","تکامل زیستی","بوم‌شناسی"]],
+["زمین‌شناسی","ساختار و تاریخ زمین",["لایه‌های زمین","سنگ‌ها و کانی‌ها","آتشفشان‌ها","زمین‌لرزه‌ها","فسیل‌ها"]],
+["اقیانوس‌شناسی","اقیانوس‌ها و آب‌های زمین",["اعماق اقیانوس","جریان‌های دریایی","موجودات دریایی","چرخهٔ آب","اکتشاف اقیانوس"]],
+["آب‌وهوا","جو و سامانه‌های اقلیمی",["لایه‌های جو","تشکیل ابرها","بادها","طوفان‌ها","تغییرات اقلیمی"]],
+["ریاضیات","زبان اعداد و الگوها",["اعداد و مجموعه‌ها","جبر","هندسه","احتمال و آمار","بی‌نهایت"]],
+["فناوری","ابزارها و نوآوری‌های بشر",["تاریخ فناوری","مهندسی","رباتیک","هوش مصنوعی","فناوری فضایی"]],
+["علوم رایانه","از الگوریتم تا اینترنت",["الگوریتم‌ها","برنامه‌نویسی","شبکه‌های رایانه‌ای","پایگاه داده","امنیت دیجیتال"]],
+["تاریخ علم","مسیر پیشرفت دانش بشر",["دانشمندان باستان","انقلاب علمی","تاریخ پزشکی","تاریخ فیزیک","اکتشافات بزرگ"]],
+["پزشکی و بدن","دانش بدن انسان",["بافت‌ها و اندام‌ها","مغز و دستگاه عصبی","دستگاه گردش خون","دستگاه ایمنی","سلامت و پیشگیری"]],
+["انرژی و محیط‌زیست","منابع انرژی و حفاظت از زمین",["سوخت‌های فسیلی","انرژی هسته‌ای","انرژی خورشیدی","انرژی بادی","حفاظت از طبیعت"]],
+["آیندهٔ علم","پرسش‌های باز و فناوری‌های آینده",["سفرهای فضایی","زندگی در سیارات دیگر","رایانش کوانتومی","مواد آینده","مرزهای ناشناختهٔ علم"]]
+];
+
+let selected = -1;
+let currentArticle = "";
+
+function chapterTitle(v,n){
+ const topics = data[v][2];
+ const topic = topics[(n-1)%topics.length];
+ const forms = [
+  "مبانی و تعریف "+topic,
+  "تاریخچهٔ "+topic,
+  "ساختار و ویژگی‌های "+topic,
+  "قوانین و اصول "+topic,
+  "روش‌های مطالعهٔ "+topic,
+  "کاربردهای "+topic,
+  "پژوهش‌های علمی دربارهٔ "+topic,
+  "پرسش‌های مهم دربارهٔ "+topic
+ ];
+ if(n<=topics.length) return topic;
+ return forms[(n-topics.length-1)%forms.length]+" — بخش "+n;
+}
+
+function render(){
+ const q=document.getElementById("search").value.trim().toLowerCase();
+ const box=document.getElementById("volumes");
+ box.innerHTML="";
+ data.forEach((v,i)=>{
+  const count=i<12?19:20;
+  const titles=Array.from({length:count},(_,j)=>chapterTitle(i,j+1));
+  if(q && !(v.join(" ").toLowerCase().includes(q) ||
+    titles.some(t=>t.toLowerCase().includes(q)))) return;
+  const el=document.createElement("div");
+  el.className="volume"+(selected===i?" active":"");
+  el.innerHTML="<h3>📘 جلد "+(i+1)+"</h3><b>"+v[0]+"</b><p>"+v[1]+"</p><p>"+count+" فصل</p>";
+  el.onclick=()=>openVolume(i);
+  box.appendChild(el);
+ });
+ if(selected>=0) showChapters(q);
+}
+function openVolume(i){
+ selected=i;
+ document.getElementById("reader").style.display="none";
+ document.getElementById("chapterSection").style.display="block";
+ render();
+ document.getElementById("chapterSection").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function showChapters(q=""){
+ const v=data[selected];
+ const count=selected<12?19:20;
+ document.getElementById("chapterHeading").textContent="📖 جلد "+(selected+1)+" : "+v[0];
+ document.getElementById("chapterHint").textContent=v[1];
+ const box=document.getElementById("chapters");
+ box.innerHTML="";
+ for(let n=1;n<=count;n++){
+  const title=chapterTitle(selected,n);
+  if(q && !(title+" "+v[0]+" "+v[1]).toLowerCase().includes(q)) continue;
+  const b=document.createElement("button");
+  b.className="chapter";
+  b.innerHTML="فصل "+n+" — "+title+"<small>جلد "+(selected+1)+" • برای مطالعه بزن</small>";
+  b.onclick=()=>readChapter(selected,n,title);
+  box.appendChild(b);
+ }
+}
+function readChapter(v,n,title){
+ currentArticle=makeArticle(v,n,title);
+ document.getElementById("articleTitle").textContent="فصل "+n+" — "+title;
+ document.getElementById("articleInfo").textContent="جلد "+(v+1)+" | "+data[v][0];
+ document.getElementById("articleText").textContent=currentArticle;
+ document.getElementById("copyMessage").textContent="";
+ document.getElementById("reader").style.display="block";
+ document.getElementById("reader").scrollIntoView({behavior:"smooth"});
+}
+function makeArticle(v,n,title){
+ return title+"\n\n"+
+ "مقدمه\n"+
+ "علم روشی برای شناخت جهان پیرامون ماست. در این فصل با موضوع «"+title+"» آشنا می‌شویم و جایگاه آن را در "+data[v][0]+" بررسی می‌کنیم.\n\n"+
+ "مفهوم اصلی\n"+
+ data[v][1]+" یکی از زمینه‌های مهم پژوهش علمی است. برای شناخت درست این موضوع، باید تعریف‌ها، شواهد، مشاهده‌ها و نظریه‌های مرتبط را از یکدیگر تشخیص دهیم. دانشمندان برای آزمودن توضیح‌های علمی از اندازه‌گیری، آزمایش، محاسبه و مقایسهٔ نتایج استفاده می‌کنند.\n\n"+
+ "روش بررسی\n"+
+ "۱. پرسش علمی را دقیق مشخص می‌کنیم.\n"+
+ "۲. اطلاعات معتبر و مشاهده‌های مرتبط را گردآوری می‌کنیم.\n"+
+ "۳. توضیح‌های احتمالی را با شواهد مقایسه می‌کنیم.\n"+
+ "۴. نتیجه‌ها و محدودیت‌های بررسی را می‌نویسیم.\n\n"+
+ "اهمیت موضوع\n"+
+ "مطالعهٔ "+title+" می‌تواند به گسترش دانش ما کمک کند. نتیجه‌گیری علمی باید بر شواهد تکیه داشته باشد؛ اگر شواهد تازه‌ای پیدا شود، دانشمندان ممکن است توضیح‌های خود را اصلاح کنند.\n\n"+
+ "نکتهٔ مهم\n"+
+ "این متن، مقدمه‌ای آموزشی برای شروع مطالعه است و جایگزین یک مقالهٔ تخصصی یا منبع علمی بررسی‌شده نیست. برای اطلاعات دقیق‌تر باید از منابع معتبر و پژوهش‌های مرتبط استفاده کرد.\n\n"+
+ "پرسش‌های پایان فصل\n"+
+ "۱. موضوع اصلی این فصل چیست؟\n"+
+ "۲. چه شواهدی برای بررسی این موضوع لازم است؟\n"+
+ "۳. چرا بررسی منابع معتبر اهمیت دارد؟\n"+
+ "۴. چه پرسش تازه‌ای می‌توان دربارهٔ این موضوع مطرح کرد؟";
+}
+function back(){
+ document.getElementById("reader").style.display="none";
+ document.getElementById("chapterSection").scrollIntoView({behavior:"smooth"});
+}
+async function copyArticle(){
+ try{
+  await navigator.clipboard.writeText(currentArticle);
+  document.getElementById("copyMessage").textContent="متن فصل کپی شد!";
+ }catch(e){
+  const area=document.createElement("textarea");
+  area.value=currentArticle;
+  document.body.appendChild(area);
+  area.select();
+  document.execCommand("copy");
+  area.remove();
+  document.getElementById("copyMessage").textContent="عملیات کپی انجام شد؛ اگر نشد، متن را انتخاب و کپی کن.";
+ }
+}
+render();
+</script>
+</body>
+</html>
